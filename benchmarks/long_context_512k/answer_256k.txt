@@ -1,0 +1,8 @@
+ALDER-QUARTZ = P9F7YAAD1LGK
+CYPRESS-LANTERN = 55YGOPJCN5OY
+
+## Engineering Analysis: Memory Pressure, Data Movement, and Latency in Heterogeneous Inference
+
+The material describes a system where inference performance is governed by three interacting constraints: how much model state fits in each memory tier, how fast data moves between them, and how much latency each transfer adds to the critical path. Understanding these interactions requires treating them as a coupled system rather than isolated bottlenecks.
+
+**Memory pressure and tiering tradeoffs.** When expert weights exceed GPU VRAM, the system must decide which experts stay on the card and which live in host RAM or on SSD. A larger VRAM cache reduces PCIe transfers but shrinks the space available for key-value state, prompt buffers, and the draft model. The material shows that on a 16 GB card, trimming dense weights to free VRAM for experts raised resident expert count by 8.5% and restored prompt throughput, while decode stayed flat. This illustrates a zero-sum allocation: every megabyte given to one subsystem comes from another. On integrated GPUs where CPU and GPU share one memory pool, the pressure is even

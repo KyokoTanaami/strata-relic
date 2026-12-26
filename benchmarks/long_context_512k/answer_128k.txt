@@ -1,0 +1,6 @@
+ALDER-QUARTZ = 4NNX98ENUQ5U
+CYPRESS-LANTERN = CE11U6ZXEVYW
+
+The technical material describes a large-scale inference engine where memory hierarchy, data movement, and latency interact in ways that dominate end-to-end performance. Memory pressure is the primary constraint: expert weights spanning tens of gigabytes compete with KV caches, activation buffers, and OS page cache for both VRAM and host RAM. When the GPU cache cannot hold all routed experts, misses fall through to pinned host memory or SSD, and each tier adds latency proportional to its bandwidth distance from the compute unit. A 12 GB card holding 63% of experts in VRAM achieves 95-97% cache hit rates, but the remaining misses traverse PCIe at roughly 13-50 GB/s depending on generation, adding measurable per-token overhead.
+
+Data movement patterns reveal that latency is often dominated by serial access rather than bandwidth. The PLE table example is instructive: 16 random 4 KB page reads scattered across 26.8 GB cost 2.1-2.6 ms per token despite consuming only 0.5 MB/s of throughput. This is pure latency

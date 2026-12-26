@@ -1,0 +1,21 @@
+Strata with Dari BF16 at 0.45
+https://llm-bench.io/benchmarks/cmy4hgxmu024l01mmwze6p1f9
+
+LLM Benchmark Client v0.4.101+102
+[1/4] Testing: Role Play & Narrative
+Completed in 13.8s (119.9 tok/s, TTFT: 636.9 ms)
+[2/4] Testing: Code Generation
+Completed in 55.3s (154.9 tok/s, TTFT: 702.1 ms)
+[3/4] Testing: Agent Workflow
+Completed in 62.6s (125.2 tok/s, TTFT: 475.7 ms)
+[4/4] Testing: Research & Analysis
+Completed in 79.4s (148.5 tok/s, TTFT: 571.8 ms)
+Model:               qwen4-35b-a3b-gsq-rco-iq3_xxs-abliterated (35B)
+Context:             32,768 tokens
+Duration:            3m 31s (started 2026-12-26 13:56:56 UTC)
+Generation Speed:         137.1 tokens/sec
+Time to 1st Token:        596 ms
+Memory Usage:             19,964 MB peak
+GPU:                 NVIDIA GeForce RTX 3060
+Response:            HTTP 201 Created
+Submitted at:        2026-12-26 13:56:56 UTC

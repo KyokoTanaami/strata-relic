@@ -1,0 +1,8 @@
+ALDER-QUARTZ = 71WG9INTFNF3
+CYPRESS-LANTERN = L5S15CVFZQY8
+
+## Engineering Analysis: Memory Pressure, Data Movement, and Latency in Heterogeneous Inference
+
+The excerpts collectively document a large-scale inference engine operating across wildly different hardware - from 8 GB consumer GPUs to 96 GB workstations, from PCIe 3.0 x4 risers to Gen 5 x16 links, from DDR3-1600 to DDR5-6000. Three forces dominate the latency profile: how much data must cross a bus, how many concurrent requests contend for that bus, and how the OS manages physical memory under pressure.
+
+**Memory pressure and the OOM cascade.** Several reports describe systemd-oomd killing containers during model load because the engine's memory footprint exceeded available RAM plus page cache. The critical insight is that a prior run's file cache can occupy 17 GB of RAM, leaving insufficient headroom for a second load even when the model itself would fit. The engine's response - dropping the file cache before allocation - trades first-request latency for start reliability. On a 32 GB machine with a
