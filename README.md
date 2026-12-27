@@ -116,7 +116,7 @@ In the [6-seed local shootout](benchmarks/drafter_screen/SUMMARY.md) on the RTX 
 
 ## Reproducing the build and runs
 
-See [patches/PATCH_NOTES.md](patches/PATCH_NOTES.md) for full build and launch commands. All file hashes are listed in [SHA256SUMS.txt](SHA256SUMS.txt).
+See [patches/PATCH_NOTES.md](patches/PATCH_NOTES.md) for full build and launch commands. For Linux, see [patches/LINUX.md](patches/LINUX.md). All file hashes are listed in [SHA256SUMS.txt](SHA256SUMS.txt).
 
 ## References and research papers
 
