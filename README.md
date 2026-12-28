@@ -2,9 +2,23 @@
 
 # strata-relic: Qwen4-35B-A3B on a 12 GB RTX 3060
 
-A custom Windows CUDA fork of [Strata](https://github.com/Niko1221/Strata) built to run Qwen4-35B-A3B at high throughput across GPU VRAM, system RAM, and a regular SATA SSD. Includes the source patch, auto-adaptive and reference launch configs, and verified benchmark receipts.
+A custom CUDA fork of [Strata](https://github.com/Niko1221/Strata) built to run Qwen4-35B-A3B at high throughput across GPU VRAM, system RAM, and a regular SATA SSD (Windows prebuilt ZIP + Linux source build). Includes the source patch, auto-adaptive and reference launch configs, and verified benchmark receipts.
 
-**Exact math.** I built this patch on Strata `v0.2.37` with MSVC `/fp:precise`, **0/68** CUDA `--use_fast_math` commands (vs 18 in stock `v0.2.37`), and zero `/fp:fast` flags. The test profiles set `STRATA_EXACT=1`, `STRATA_Q8_TC_EXACT_V2=2`, and `STRATA_RTX30_Q4_EXACT=1`, and the AVX2 `IQ3_S` kernel preserves exact block accumulation order (**32,768/32,768** randomized dot products matched upstream bit for bit).
+## Quick Start
+
+### Windows (Prebuilt Zip, No Compiling)
+
+1. Download `strata-relic-v0.1.0-windows-x64-cuda13.zip` from [GitHub Releases v0.1.0](https://github.com/KyokoTanaami/strata-relic/releases/tag/v0.1.0) and extract the entire ZIP to a writable folder. Requires an AVX2 CPU and a current NVIDIA driver with CUDA 13 support (covers RTX 20, 30, 40, and 50 series, SM 75 through 120 + PTX).
+2. Run `launch.cmd`. Pick **1** for an existing Qwen4-35B-A3B GGUF + Engram (+ optional DFlash2 pack), **2** to auto-download ISTA-DASLab IQ3_XXS + Unsloth Q5_1 + Universal DFlash2 (needs 48 GB free), or **3** for Qwen3.6-35B-A3B / other Strata v0.2.37 GGUFs (only Qwen4-35B-A3B was benchmarked; other quants/models are best-effort).
+3. Wait for `READY` and follow the example in `README_WINDOWS.txt` (this ZIP bundles the standalone `strata.exe` inference engine with its native stdin/stdout token-ID protocol, no built-in browser UI or HTTP server).
+
+ZIP SHA-256: `6fed0fd4a1954adc3ebd8b03c374dcfc86c4905cc3db5a26d6638b37c0dfba7f`
+
+### Linux (Build from Source)
+
+The patch compiles and runs on Linux as well using the 1-line GCC template fix contributed by [muazkadan](https://github.com/muazkadan). See [patches/LINUX.md](patches/LINUX.md), [patches/linux-gcc-build-fix.patch](patches/linux-gcc-build-fix.patch), and independent Linux RTX 3060 (16 GB RAM) results vs Strata `v0.2.44` in [benchmarks/linux_rtx3060/SUMMARY.md](benchmarks/linux_rtx3060/SUMMARY.md).
+
+**Exact math.** Built with MSVC `/fp:precise`, zero `/fp:fast` flags, and **0** CUDA `--use_fast_math` flags (0/96 CUDA commands in the multi-arch Windows release build; 0/68 in the RTX 3060 benchmark build, vs 18 in stock `v0.2.37`). The test profiles set `STRATA_EXACT=1`, `STRATA_Q8_TC_EXACT_V2=2`, and `STRATA_RTX30_Q4_EXACT=1`, and the AVX2 `IQ3_S` kernel preserves exact block accumulation order (**32,768/32,768** randomized dot products matched upstream bit for bit).
 
 ## Results
 
@@ -22,6 +36,23 @@ The Custom Engine vs Stock Strata row and chart below use the `160.83 tok/s` `v0
 | [Universal DFlash2 Drafter](https://huggingface.co/KyokoTanaami/Universal-Qwen4-35B-A3B-DFlash2) | Trained in 43 min (**$2.89**) on 1x H100. Stage 1 beats Dari AI across **6/6 domains** on live FP8 acceptance (+10.4% T=1, +12.4% T=0) |
 
 ![Throughput for five engine and drafter combinations](assets/02_stock_vs_custom.png)
+
+## Three-way RTX 3060 comparison
+
+I ran 16 prompts per configuration in one Windows session with a 32K context, the same SC117 GSQ-RCO IQ3_XXS trunk, direct SATA Q5_1 Engram, Dari BF16 at 0.45 and zero prompt reuse. The first three rows keep all Engram heads on the SSD. The last row shows the separate six-head profile. Rates are tokens per second.
+
+| Engine | RAM heads | Scored tokens | Pooled | Excluding copy | Code | Prose | Research | Copy | Prefill |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Strata v0.2.44 (0.1.94) | 0 | 7,168 | 117.29 | 107.71 | 110.89 | 98.11 | 115.72 | 159.98 | 1152.44 |
+| Tundra v0.1.0 | 0 | 7,044 | 119.79 | 109.30 | 125.75 | 97.18 | 107.70 | 166.71 | 1055.03 |
+| strata-relic (0.1.89), SSD only | 0 | 7,164 | 158.01 | 130.76 | 150.54 | 119.15 | 126.44 | 420.93 | 1171.51 |
+| strata-relic (0.1.89), tuned | 6 | 7,098 | 163.37 | 135.35 | 158.68 | 121.70 | 130.22 | 422.23 | 1226.27 |
+
+With zero RAM heads (100% SATA SSD Engram), `strata-relic` measured **+31.9%** pooled over Tundra `v0.1.0` and **+34.7%** over Strata `v0.2.44` (**+36.4%** and **+39.3%** with auto RAM heads). Tundra's fastest alternate profile reached `123.07 tok/s` at a 4K context with INT8 KV, and both Tundra (`65.78 tok/s`) and Relic (`78.4 tok/s`) passed the 512K real filled context check (`2/2` passcodes). On the fixed-length 15/16 cross-check (`6,656` identical tokens per engine), the ranking stays identical: `168.73` (Relic auto) / `163.15` (Relic SSD-only) vs `121.79` (Tundra) vs `119.25` (Strata `v0.2.44`).
+
+![RTX 3060 throughput, alternate drafter and long-context results](assets/06_3way_showdown_3060.png)
+
+[Method and fixed-length comparison](benchmarks/tundra_vs_strata0244_vs_relic/SUMMARY.md) | [All attempts](benchmarks/tundra_vs_strata0244_vs_relic/metrics.csv) | [Per-request receipts](benchmarks/tundra_vs_strata0244_vs_relic/comparison.json)
 
 ## How it works
 
@@ -116,7 +147,7 @@ In the [6-seed local shootout](benchmarks/drafter_screen/SUMMARY.md) on the RTX 
 
 ## Reproducing the build and runs
 
-See [patches/PATCH_NOTES.md](patches/PATCH_NOTES.md) for full build and launch commands. For Linux, see [patches/LINUX.md](patches/LINUX.md). All file hashes are listed in [SHA256SUMS.txt](SHA256SUMS.txt).
+See [patches/PATCH_NOTES.md](patches/PATCH_NOTES.md) for full build and launch commands. [muazkadan](https://github.com/muazkadan) contributed the [Linux build instructions](patches/LINUX.md), [GCC fix](patches/linux-gcc-build-fix.patch) and [Linux RTX 3060 results](benchmarks/linux_rtx3060/SUMMARY.md). All file hashes are listed in [SHA256SUMS.txt](SHA256SUMS.txt).
 
 ## References and research papers
 
