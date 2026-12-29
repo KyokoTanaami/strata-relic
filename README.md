@@ -6,13 +6,21 @@ A custom CUDA fork of [Strata](https://github.com/Niko1221/Strata) built to run 
 
 ## Quick Start
 
-### Windows (Prebuilt Zip, No Compiling)
+### Windows Portable ZIP (WebUI + OpenAI / Anthropic Server)
 
-1. Download `strata-relic-v0.1.0-windows-x64-cuda13.zip` from [GitHub Releases v0.1.0](https://github.com/KyokoTanaami/strata-relic/releases/tag/v0.1.0) and extract the entire ZIP to a writable folder. Requires an AVX2 CPU and a current NVIDIA driver with CUDA 13 support (covers RTX 20, 30, 40, and 50 series, SM 75 through 120 + PTX).
-2. Run `launch.cmd`. Pick **1** for an existing Qwen4-35B-A3B GGUF + Engram (+ optional DFlash2 pack), **2** to auto-download ISTA-DASLab IQ3_XXS + Unsloth Q5_1 + Universal DFlash2 (needs 48 GB free), or **3** for Qwen3.6-35B-A3B / other Strata v0.2.37 GGUFs (only Qwen4-35B-A3B was benchmarked; other quants/models are best-effort).
-3. Wait for `READY` and follow the example in `README_WINDOWS.txt` (this ZIP bundles the standalone `strata.exe` inference engine with its native stdin/stdout token-ID protocol, no built-in browser UI or HTTP server).
+1. Extract `strata-relic-v0.2.0-windows-x64-cuda13.zip` from [GitHub Releases v0.2.0](https://github.com/KyokoTanaami/strata-relic/releases/tag/v0.2.0) to a writable folder. Requires an AVX2 CPU and a current NVIDIA driver with CUDA 13 support (RTX 20, 30, 40, and 50 series, SM 75 through 120 + PTX). Python 3.12, cuBLAS, and Strata's WebUI/API server are all bundled in the ZIP (no Python, VS, or CUDA Toolkit needed).
+2. Run `launch.cmd`. Pick **1** for a local Qwen4-35B-A3B GGUF + Engram (+ optional DFlash2 pack), **2** to auto-download ISTA-DASLab IQ3_XXS + Unsloth Q5_1 + Universal DFlash2 Stage 1 with SHA-256 verification (needs 48 GB free), or **3** for Qwen3.6-35B-A3B / other Strata v0.2.37 GGUFs (only Qwen4-35B-A3B was benchmarked; other quants/models are best-effort).
+3. Press Enter for defaults (32K context, `q4_0` KV, port `8080`, or choose 128K-512K context / `int8` KV for 16 GB+ cards). Your browser opens automatically when the model is ready (keep the console open; press Ctrl+C to stop). Tokenizer and chat template load directly from the local GGUF.
 
-ZIP SHA-256: `6fed0fd4a1954adc3ebd8b03c374dcfc86c4905cc3db5a26d6638b37c0dfba7f`
+| Client | Default local address |
+|---|---|
+| Browser WebUI (with ARIA / screen-reader support) | `http://127.0.0.1:8080/` |
+| OpenAI-compatible API (Open WebUI, Hermes Agent, SillyTavern, Cline, etc.) | `http://127.0.0.1:8080/v1` |
+| Anthropic Messages API (Claude Code, etc.) | `http://127.0.0.1:8080/v1/messages` |
+
+Binds locally to `127.0.0.1` (`GET /v1/models` returns the model ID). For raw stdin/stdout token-ID benchmarking use `launch.cmd --raw`, or add `--check` to dry-run menu paths offline.
+
+`strata-relic-v0.2.0-windows-x64-cuda13.zip` SHA-256: `2256deec79650d6e69ea16623f128e2d0490c65ba9beee8ec235e3c2baf8283f`
 
 ### Linux (Build from Source)
 
