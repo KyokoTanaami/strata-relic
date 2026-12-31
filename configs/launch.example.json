@@ -1,0 +1,11 @@
+{
+  "family": "qwen4",
+  "model": "<MODEL_GGUF>",
+  "engram": "<ENGRAM_Q5_1>",
+  "drafter": "<DRAFTER_PACK>",
+  "context": 32768,
+  "kv": "q4_0",
+  "port": 8080,
+  "gpu": "0",
+  "lan": false
+}
